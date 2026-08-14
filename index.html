@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S2C Global – Institutional Clearing & Asset Execution</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2306080A'/%3E%3Ctext x='32' y='42' font-family='Georgia, serif' font-size='28' font-weight='700' fill='%23C6A15E' text-anchor='middle'%3ES2C%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="S2C Global offers discreet, treaty-based institutional clearing and asset execution for qualified clients." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+    <style>
+        /* ============================================================
+           CSS VARIABLES & RESET
+        ============================================================ */
+        :root {
+            --gold: #C6A15E;
+            --gold-light: #DAB87A;
+            --gold-dark: #A8843D;
+            --gold-glow: rgba(198, 161, 94, 0.4);
+            --bg-primary: #06080A;
+            --bg-secondary: #0D1115;
+            --bg-tertiary: #131A20;
+            --bg-card: #0F1418;
+            --text-primary: #E8EDF2;
+            --text-secondary: #A0AEBB;
+            --text-muted: #6B7A8A;
+            --border-subtle: rgba(255, 255, 255, 0.05);
+            --border-gold: rgba(198, 161, 94, 0.25);
+            --border-gold-strong: rgba(198, 161, 94, 0.5);
+            --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.6);
+            --shadow-gold: 0 0 40px rgba(198, 161, 94, 0.1);
+            --font-display: 'Playfair Display', serif;
+            --font-sans: 'Inter', -apple-system, sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gold-dark) var(--bg-primary);
+            -webkit-text-size-adjust: 100%;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold-dark);
+            border-radius: 3px;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: var(--font-sans); cursor: pointer; }
+        img { max-width: 100%; }
+        ul, ol { list-style-position: inside; }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .gold { color: var(--gold); }
+        .gold-light { color: var(--gold-light); }
+        .text-muted { color: var(--text-muted); }
+        .text-secondary { color: var(--text-secondary); }
+
+        /* ============================================================
+           SCROLL PROGRESS BAR
+        ============================================================ */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            z-index: 10002;
+            transition: width 0.1s linear;
+        }
+
+        /* ============================================================
+           PRELOADER
+        ============================================================ */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #preloader .logo {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            color: var(--text-primary);
+            letter-spacing: -1px;
+            animation: preloaderPulse 2s ease-in-out infinite;
+        }
+        #preloader .logo span { color: var(--gold); }
+        #preloader .tagline {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        #preloader .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        #preloader .loader-bar::after {
+            content: '';
+            position: absolute;
+            left: -50%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light));
+            animation: preloaderSlide 1.6s ease-in-out infinite;
+            border-radius: 2px;
+        }
+        @keyframes preloaderPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        @keyframes preloaderSlide {
+            0% { left: -50%; }
+            100% { left: 100%; }
+        }
+
+        /* ============================================================
+           HEADER
+        ============================================================ */
+        header {
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: rgba(6, 8, 10, 0.88);
+            backdrop-filter: blur(20px);
+            transition: box-shadow 0.4s ease, padding 0.3s ease;
+        }
+        header.scrolled {
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            padding: 12px 0;
+        }
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+        .logo:hover { opacity: 0.85; }
+        .logo span { color: var(--gold); }
+        .logo .badge-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .nav a {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: color 0.2s ease, transform 0.2s ease;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: relative;
+            padding: 4px 0;
+        }
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        .nav a:hover { color: var(--text-primary); transform: translateY(-1px); }
+        .nav a:hover::after { width: 100%; }
+        .nav a.active { color: var(--gold); }
+        .nav a.active::after { width: 100%; }
+
+        .nav .service-switcher {
+            display: flex;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 100px;
+            padding: 4px;
+            margin-left: 16px;
+        }
+        .nav .service-switcher button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 100px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .nav .service-switcher button.active {
+            background: var(--gold);
+            color: var(--bg-primary);
+            box-shadow: 0 2px 12px rgba(198, 161, 94, 0.3);
+        }
+        .nav .service-switcher button:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .nav .btn-cta {
+            background: var(--gold);
+            color: var(--bg-primary);
+            padding: 8px 22px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 0.65rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .nav .btn-cta:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(198, 161, 94, 0.4);
+            color: var(--bg-primary);
+        }
+
+        @media (max-width: 900px) {
+            .nav { gap: 10px; flex-wrap: wrap; }
+            .nav .service-switcher { margin-left: 0; order: 3; width: 100%; justify-content: center; }
+            .nav a { font-size: 0.6rem; }
+        }
+        @media (max-width: 600px) {
+            header .container { flex-direction: column; gap: 10px; }
+            .nav { justify-content: center; }
+            .logo { font-size: 1.5rem; }
+        }
+
+        /* ============================================================
+           SERVICE VIEWS (PAGE SWITCHING)
+        ============================================================ */
+        .service-view {
+            display: none;
+            animation: viewFadeIn 0.6s ease;
+        }
+        .service-view.active {
+            display: block;
+        }
+        @keyframes viewFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================================
+           BUTTONS
+        ============================================================ */
+        .btn {
+            display: inline-block;
+            padding: 14px 36px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.8px;
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+            transition: left 0.7s ease;
+        }
+        .btn:hover::after { left: 100%; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+            color: var(--bg-primary);
+            box-shadow: 0 4px 20px rgba(198, 161, 94, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(198, 161, 94, 0.5);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 4px 20px rgba(198, 161, 94, 0.15);
+        }
+        .btn-sm {
+            padding: 10px 24px;
+            font-size: 0.7rem;
+        }
+        .btn-lg {
+            padding: 16px 48px;
+            font-size: 0.9rem;
+        }
+
+        /* ============================================================
+           BADGES & PILLS
+        ============================================================ */
+        .badge {
+            display: inline-block;
+            background: rgba(198, 161, 94, 0.1);
+            color: var(--gold);
+            padding: 4px 18px;
+            border-radius: 100px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: 1px solid rgba(198, 161, 94, 0.2);
+            transition: all 0.3s ease;
+        }
+        .badge:hover {
+            background: rgba(198, 161, 94, 0.18);
+            border-color: rgba(198, 161, 94, 0.35);
+        }
+        .badge-white {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ============================================================
+           REVEAL ANIMATIONS
+        ============================================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.reveal-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ============================================================
+           SECTION TITLES
+        ============================================================ */
+        .section-title {
+            text-align: center;
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .section-sub {
+            text-align: center;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 50px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .section-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 0 auto 16px;
+        }
+
+        /* ============================================================
+           STICKY SEAL
+        ============================================================ */
+        .reimbursement-seal {
+            position: fixed;
+            top: 90px;
+            right: 28px;
+            z-index: 998;
+            background: rgba(6, 8, 10, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(198, 161, 94, 0.3);
+            color: var(--gold);
+            padding: 6px 20px 6px 16px;
+            border-radius: 50px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 40px rgba(198, 161, 94, 0.06);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            animation: sealFloat 3s ease-in-out infinite;
+        }
+        .reimbursement-seal .shield-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(198, 161, 94, 0.15);
+            border: 1px solid rgba(198, 161, 94, 0.2);
+            font-size: 0.85rem;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        .reimbursement-seal .text {
+            white-space: nowrap;
+            background: linear-gradient(135deg, #C6A15E, #DAB87A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .reimbursement-seal .text span {
+            -webkit-text-fill-color: var(--text-secondary);
+            font-weight: 400;
+        }
+        @keyframes sealFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @media (max-width: 768px) {
+            .reimbursement-seal {
+                top: auto;
+                bottom: 100px;
+                right: 12px;
+                font-size: 0.45rem;
+                padding: 3px 10px 3px 8px;
+                gap: 5px;
+            }
+            .reimbursement-seal .shield-icon { width: 18px; height: 18px; font-size: 0.55rem; }
+        }
+
+        /* ============================================================
+           DISCRETION BANNER
+        ============================================================ */
+        .discretion-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(6, 8, 10, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(198, 161, 94, 0.35);
+            border-radius: 14px;
+            padding: 18px 28px;
+            z-index: 9990;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            max-width: 680px;
+            width: calc(100% - 40px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(198, 161, 94, 0.1);
+            transition: all 0.6s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .discretion-banner.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+        .discretion-banner .icon {
+            font-size: 1.6rem;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        .discretion-banner p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 0;
+            flex: 1;
+        }
+        .discretion-banner p strong { color: var(--gold); }
+        .discretion-banner .btn-accept {
+            background: var(--gold);
+            color: var(--bg-primary);
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .discretion-banner .btn-accept:hover {
+            background: var(--gold-light);
+            box-shadow: 0 6px 20px rgba(198, 161, 94, 0.4);
+        }
+        @media (max-width: 600px) {
+            .discretion-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 12px;
+                padding: 14px;
+            }
+            .discretion-banner .btn-accept { width: 100%; }
+        }
+
+        /* ============================================================
+           HERO SECTION
+        ============================================================ */
+        .hero-section {
+            padding: 80px 0 60px;
+            position: relative;
+            overflow: hidden;
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -10%;
+            width: 50%;
+            height: 160%;
+            background: radial-gradient(circle, rgba(198, 161, 94, 0.07) 0%, transparent 70%);
+            animation: heroGlow 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 40%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(198, 161, 94, 0.04) 0%, transparent 70%);
+            animation: heroGlow 10s ease-in-out infinite reverse;
+            pointer-events: none;
+        }
+        @keyframes heroGlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.9; }
+        }
+        .hero-section .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-section .content {
+            flex: 1 1 500px;
+        }
+        .hero-section .visual {
+            flex: 1 1 420px;
+        }
+        .hero-section .badge {
+            margin-bottom: 20px;
+        }
+        .hero-section h1 {
+            font-family: var(--font-display);
+            font-size: 3.6rem;
+            line-height: 1.05;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .hero-section h1 .gold {
+            font-style: italic;
+            background: linear-gradient(135deg, #C6A15E, #DAB87A, #C6A15E);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: goldShimmer 3s linear infinite;
+        }
+        @keyframes goldShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        .hero-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            max-width: 540px;
+            margin-bottom: 28px;
+            line-height: 1.8;
+        }
+        .hero-description strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 22px;
+        }
+        .hero-stats .stat-item .stat-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: block;
+            line-height: 1.2;
+        }
+        .hero-stats .stat-item .stat-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        .visual-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .visual-card:hover {
+            border-color: rgba(198, 161, 94, 0.2);
+            box-shadow: var(--shadow-card), 0 0 40px rgba(198, 161, 94, 0.08);
+        }
+        .visual-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(198, 161, 94, 0.2), transparent 40%, transparent 60%, rgba(198, 161, 94, 0.08));
+            z-index: 0;
+            pointer-events: none;
+        }
+        .visual-card > * { position: relative; z-index: 1; }
+        .visual-card .highlight {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+        .visual-card .sub {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        .visual-card .divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin: 14px 0;
+        }
+        .visual-card .window-info {
+            font-weight: 600;
+            color: var(--gold);
+            font-size: 0.8rem;
+        }
+        .visual-card .window-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .visual-card .trust-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .visual-card .trust-row span {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--gold);
+            border: 1px solid rgba(198, 161, 94, 0.1);
+            text-transform: uppercase;
+        }
+
+        /* ============================================================
+           PROCESS FLOW
+        ============================================================ */
+        .flow-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0;
+            position: relative;
+            padding: 0 16px;
+        }
+        .flow-step {
+            flex: 1 1 180px;
+            max-width: 220px;
+            min-width: 160px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-md);
+            padding: 26px 14px 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            margin: 0 -6px;
+            z-index: 1;
+        }
+        .flow-step:hover {
+            transform: translateY(-8px);
+            border-color: rgba(198, 161, 94, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+        .flow-step .step-number {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: rgba(198, 161, 94, 0.4);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .flow-step .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+            color: var(--gold);
+        }
+        .flow-step h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: 0.2px;
+            color: var(--text-primary);
+        }
+        .flow-step p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin: 0;
+        }
+        @media (min-width: 768px) {
+            .flow-wrapper { flex-wrap: nowrap; padding: 0 8px; }
+            .flow-step { flex: 1 1 0; max-width: none; min-width: 0; margin: 0 3px; }
+            .flow-step:not(:last-child)::after {
+                content: '▸';
+                position: absolute;
+                right: -14px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: rgba(198, 161, 94, 0.3);
+                font-size: 1rem;
+                z-index: 3;
+            }
+        }
+        @media (max-width: 767px) {
+            .flow-wrapper { flex-direction: column; align-items: center; gap: 14px; padding: 0; }
+            .flow-step { max-width: 320px; width: 100%; margin: 0; }
+            .flow-step:not(:last-child)::after {
+                content: '▾';
+                display: block;
+                color: rgba(198, 161, 94, 0.3);
+                font-size: 1rem;
+                margin-top: -8px;
+                margin-bottom: -8px;
+            }
+        }
+
+        /* ============================================================
+           CAPABILITIES GRID
+        ============================================================ */
+        .cap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 22px;
+        }
+        .cap-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-md);
+            padding: 26px 16px 22px;
+            text-align: center;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cap-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(198, 161, 94, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .cap-card:hover::before { opacity: 1; }
+        .cap-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(198, 161, 94, 0.2);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        }
+        .cap-card .icon-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(198, 161, 94, 0.06);
+            border: 1px solid rgba(198, 161, 94, 0.1);
+            margin: 0 auto 12px;
+            font-size: 1.6rem;
+            color: var(--gold);
+            transition: all 0.3s ease;
+        }
+        .cap-card:hover .icon-wrap {
+            background: rgba(198, 161, 94, 0.14);
+            border-color: rgba(198, 161, 94, 0.25);
+            box-shadow: 0 0 25px rgba(198, 161, 94, 0.1);
+        }
+        .cap-card h3 { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: var(--text-primary); }
+        .cap-card p { font-size: 0.7rem; color: var(--text-muted); line-height: 1.5; margin: 0; }
+
+        /* ============================================================
+           TRUST SECTION
+        ============================================================ */
+        .trust-section {
+            background: var(--bg-tertiary);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .trust-section .container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 40px;
+        }
+        .trust-section .content {
+            flex: 2 1 400px;
+        }
+        .trust-section .badge-row {
+            flex: 1 1 260px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .trust-section .badge-row span {
+            background: rgba(198, 161, 94, 0.08);
+            border: 1px solid rgba(198, 161, 94, 0.12);
+            padding: 5px 16px;
+            border-radius: 100px;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        .trust-section .badge-row span:hover {
+            background: rgba(198, 161, 94, 0.15);
+            border-color: rgba(198, 161, 94, 0.3);
+        }
+        .highlight-box {
+            background: #1A2128;
+            border-left: 4px solid var(--gold);
+            padding: 18px 24px;
+            border-radius: 6px;
+            margin: 14px 0;
+        }
+        .highlight-box p { font-size: 0.9rem; color: #D0D8E0; line-height: 1.6; }
+        .highlight-box strong { color: var(--text-primary); }
+        .exec-guarantee {
+            display: inline-block;
+            background: rgba(198, 161, 94, 0.1);
+            border: 1px solid rgba(198, 161, 94, 0.2);
+            padding: 5px 18px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+
+        /* ============================================================
+           PRICING CARDS
+        ============================================================ */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            margin-top: 30px;
+        }
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-md);
+            padding: 32px 28px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .pricing-card:hover {
+            border-color: rgba(198, 161, 94, 0.2);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        }
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(198, 161, 94, 0.4), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .pricing-card:hover::before { opacity: 1; }
+        .pricing-card .amount {
+            font-family: var(--font-display);
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1.1;
+        }
+        .pricing-card .amount small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+        }
+        .pricing-card .setup-detail {
+            margin-top: 14px;
+            padding: 14px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .pricing-card .setup-detail .line {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.85rem;
+            color: #D0D8E0;
+        }
+        .pricing-card .setup-detail .line .label { color: var(--text-secondary); }
+        .pricing-card .setup-detail .line .value { color: var(--text-primary); font-weight: 500; }
+        .pricing-card .success-fee-block {
+            margin-top: 14px;
+            padding: 14px 18px;
+            background: rgba(198, 161, 94, 0.07);
+            border: 1px solid rgba(198, 161, 94, 0.18);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pricing-card .success-fee-block .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .pricing-card .success-fee-block .value {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .pricing-card .success-fee-block .value small {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+        }
+        .pricing-card .policy-note {
+            background: rgba(198, 161, 94, 0.06);
+            border: 1px solid rgba(198, 161, 94, 0.1);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 0.7rem;
+            color: var(--gold);
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .pricing-card .reimbursement-note {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 12px;
+        }
+        .pricing-card .reimbursement-note strong { color: var(--gold); }
+
+        /* ============================================================
+           TIMELINE
+        ============================================================ */
+        .timeline-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .timeline-wrapper::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: linear-gradient(to bottom, rgba(198, 161, 94, 0.35), rgba(198, 161, 94, 0.05));
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transition: background 0.5s ease;
+        }
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0 0 28px 0;
+            position: relative;
+            width: 100%;
+        }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-item .step-marker {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid rgba(198, 161, 94, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            margin: 0 auto;
+        }
+        .timeline-item:hover .step-marker {
+            border-color: var(--gold);
+            background: rgba(198, 161, 94, 0.1);
+            box-shadow: 0 0 25px rgba(198, 161, 94, 0.2);
+            transform: scale(1.08);
+        }
+        .timeline-item .step-content {
+            flex: 1;
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 18px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s ease;
+            margin-left: 18px;
+        }
+        .timeline-item:hover .step-content {
+            border-color: rgba(198, 161, 94, 0.15);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .timeline-item .step-content .step-num {
+            font-size: 0.55rem;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .timeline-item .step-content h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 3px 0 2px;
+            color: var(--text-primary);
+        }
+        .timeline-item .step-content p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+        .timeline-item:nth-child(even) .step-content {
+            margin-left: 0;
+            margin-right: 18px;
+            order: -1;
+        }
+        .timeline-item:nth-child(even) .step-marker { order: 0; }
+        @media (max-width: 600px) {
+            .timeline-wrapper { padding: 0 10px; }
+            .timeline-item { flex-direction: column; align-items: flex-start; padding-bottom: 22px; }
+            .timeline-item .step-marker {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9rem;
+                margin: 0 0 10px 0;
+            }
+            .timeline-item .step-content {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                width: 100%;
+                order: 1 !important;
+            }
+            .timeline-wrapper::before {
+                left: 20px;
+                transform: translateX(0);
+            }
+        }
+
+        /* ============================================================
+           ELIGIBILITY
+        ============================================================ */
+        .eligibility-section {
+            background: var(--bg-tertiary);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .elig-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .elig-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        .elig-item:hover {
+            border-color: rgba(198, 161, 94, 0.2);
+            background: #151C24;
+            transform: translateY(-2px);
+        }
+        .elig-item .icon {
+            font-size: 1.2rem;
+            color: var(--gold);
+            flex-shrink: 0;
+            width: 28px;
+            text-align: center;
+        }
+        .elig-item .text {
+            font-size: 0.8rem;
+            color: #D0D8E0;
+            line-height: 1.4;
+        }
+        .elig-disclaimer {
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 24px;
+            line-height: 1.6;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (max-width: 600px) {
+            .elig-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ============================================================
+           FAQ
+        ============================================================ */
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .faq-item:hover { border-color: rgba(198, 161, 94, 0.12); }
+        .faq-item .question {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+            gap: 14px;
+        }
+        .faq-item .question:hover { background: rgba(255, 255, 255, 0.02); }
+        .faq-item .question h4 {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin: 0;
+            flex: 1;
+        }
+        .faq-item .question .toggle {
+            font-size: 1rem;
+            color: var(--gold);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .faq-item .question .toggle.open { transform: rotate(180deg); }
+        .faq-item .answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+            padding: 0 22px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .faq-item .answer.open {
+            max-height: 300px;
+            padding: 0 22px 18px 22px;
+        }
+        .faq-item .answer p { margin: 0; }
+        @media (max-width: 480px) {
+            .faq-item .question { padding: 14px 16px; }
+            .faq-item .question h4 { font-size: 0.85rem; }
+            .faq-item .answer { font-size: 0.8rem; padding: 0 16px; }
+            .faq-item .answer.open { padding: 0 16px 14px 16px; }
+        }
+
+        /* ============================================================
+           CTA SECTION
+        ============================================================ */
+        .cta-section {
+            background: var(--bg-tertiary);
+            text-align: center;
+            padding: 80px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.5;
+        }
+        .cta-section h2 {
+            font-family: var(--font-display);
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+        .cta-section p {
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto 28px;
+            font-size: 0.9rem;
+        }
+        .cta-section .limit-note {
+            margin-top: 14px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+        @media (max-width: 600px) {
+            .cta-section h2 { font-size: 1.8rem; }
+            .cta-section p { font-size: 0.8rem; padding: 0 16px; }
+        }
+
+        /* ============================================================
+           FOOTER
+        ============================================================ */
+        footer {
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+        footer .footer-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        footer .footer-links a {
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            transition: color 0.2s ease;
+        }
+        footer .footer-links a:hover { color: var(--gold); }
+        footer .disclaimer {
+            margin-top: 10px;
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 16px;
+        }
+
+        /* ============================================================
+           MODALS
+        ============================================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal-overlay.active {
+            display: flex;
+            animation: modalFadeIn 0.3s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid rgba(198, 161, 94, 0.3);
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 36px 30px;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+            animation: modalSlideUp 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .modal.modal-wide {
+            max-width: 720px;
+        }
+        @keyframes modalSlideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal .close {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            line-height: 1;
+        }
+        .modal .close:hover { color: var(--gold); }
+        .modal h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .modal .modal-sub {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 22px;
+        }
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .modal .form-group label.required::after {
+            content: ' *';
+            color: var(--gold);
+        }
+        .modal .form-group input,
+        .modal .form-group select,
+        .modal .form-group textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 11px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+        }
+        .modal .form-group input:focus,
+        .modal .form-group select:focus,
+        .modal .form-group textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px rgba(198, 161, 94, 0.2);
+        }
+        .modal .form-group textarea { resize: vertical; min-height: 80px; }
+        .modal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .modal .form-group .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .modal .form-group .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 3px;
+            accent-color: var(--gold);
+            cursor: pointer;
+        }
+        .modal .form-group .checkbox-group label {
+            font-size: 0.75rem;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text-secondary);
+            cursor: pointer;
+            line-height: 1.5;
+        }
+        .modal .form-group .checkbox-group label a {
+            color: var(--gold);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .modal .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--bg-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+        .modal .submit-btn:hover {
+            box-shadow: 0 8px 25px rgba(198, 161, 94, 0.4);
+            transform: translateY(-2px);
+        }
+        .modal .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .modal .success-message {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .modal .file-upload-area {
+            border: 2px dashed rgba(198, 161, 94, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .modal .file-upload-area:hover {
+            border-color: rgba(198, 161, 94, 0.4);
+            background: rgba(198, 161, 94, 0.04);
+        }
+        .modal .file-upload-area.has-file {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .modal .file-list {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            list-style: none;
+        }
+        .modal .file-list li {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal .file-list li button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .modal .file-list li button:hover { color: #ff6b6b; }
+        .modal .terms-scroll {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            padding: 14px 16px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .modal .terms-scroll p {
+            margin-bottom: 8px;
+        }
+        .modal .terms-scroll strong {
+            color: var(--text-primary);
+        }
+
+        /* NDA signature area */
+        .nda-signature-area {
+            border: 1px solid rgba(198, 161, 94, 0.2);
+            background: rgba(198, 161, 94, 0.04);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+        .nda-signature-area .signature-line {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.4rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+            min-height: 40px;
+        }
+        .nda-signature-area .signature-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ============================================================
+           RESPONSIVE (GLOBAL)
+        ============================================================ */
+        @media (max-width: 768px) {
+            section { padding: 60px 0; }
+            .section-title { font-size: 2rem; }
+            .hero-section h1 { font-size: 2.4rem; }
+            .hero-section .container { gap: 30px; }
+            .hero-stats { gap: 20px; }
+            .cap-grid { grid-template-columns: 1fr 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .modal { padding: 24px 18px; }
+            .modal .form-row { grid-template-columns: 1fr; }
+            .visual-card { padding: 20px; }
+            .flow-step { max-width: 100%; }
+        }
+        @media (max-width: 480px) {
+            .cap-grid { grid-template-columns: 1fr; }
+            .btn { width: 100%; text-align: center; }
+            .hero-cta { flex-direction: column; }
+            .modal { max-height: 95vh; }
+            .modal h3 { font-size: 1.3rem; }
+            .modal .file-upload-area { font-size: 0.65rem; padding: 14px; }
+        }
+        @media (max-width: 360px) {
+            .hero-section h1 { font-size: 2rem; }
+            .hero-description { font-size: 0.8rem; }
+            .hero-stats .stat-item .stat-num { font-size: 1.4rem; }
+            .nav a { font-size: 0.55rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="logo">S2C <span>Global</span></div>
+        <div class="tagline">Institutional Clearing & Asset Execution</div>
+        <div class="loader-bar"></div>
+    </div>
+
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- STICKY SEAL -->
+    <div class="reimbursement-seal">
+        <span class="shield-icon">🛡️</span>
+        <span class="text">Refund <span>if file fails</span></span>
+    </div>
+
+    <!-- HEADER -->
+    <header id="header">
+        <div class="container">
+            <div class="logo" onclick="window.scrollTo({top:0, behavior:'smooth'})">S2C <span>Global</span><span class="badge-dot"></span></div>
+            <nav class="nav">
+                <a href="#overview" class="active" id="navOverview" onclick="switchService('clearing', this)">Overview</a>
+                <a href="#process" id="navProcess" onclick="switchService('clearing', this)">Process</a>
+                <a href="#terms" id="navTerms" onclick="switchService('clearing', this)">Terms</a>
+                <a href="#timeline" id="navTimeline" onclick="switchService('clearing', this)">Timeline</a>
+                <a href="#faq" id="navFaq" onclick="switchService('clearing', this)">FAQ</a>
+                <div class="service-switcher">
+                    <button class="active" id="btnClearing" onclick="switchService('clearing')">Clearing & M0</button>
+                    <button id="btnHardAssets" onclick="switchService('hardassets')">Hard Assets</button>
+                </div>
+                <button class="btn-cta" onclick="openActiveServiceModal()">Engage</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         VIEW 1: CLEARING & M0/M1
+    ============================================================ -->
+    <div class="service-view active" id="view-clearing">
+
+        <!-- HERO -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="content reveal">
+                    <div class="badge">◈ By Invitation Only – 3 mandates this quarter</div>
+                    <h1>Institutional <span class="gold">Clearing</span> &amp; Asset Execution</h1>
+                    <p class="hero-description">
+                        <strong>We work with one of the largest monetizers,</strong> working closely with licensed financial institutions, specialised verification, coordination, and monetization of M0/M1 funds, physical assets, and digital instruments for sovereign and corporate clients. Once verified and settled, funds are disbursed to your designated receiving account via SWIFT MT103 or other agreed methods.
+                    </p>
+                    <div class="hero-cta">
+                        <button class="btn btn-primary" onclick="openActiveServiceModal()">Request Engagement</button>
+                        <a href="#terms" class="btn btn-outline">View Terms</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item"><span class="stat-num">$250K</span><span class="stat-label">Minimum setup</span></div>
+                        <div class="stat-item"><span class="stat-num">5%</span><span class="stat-label">Success fee on settlement</span></div>
+                        <div class="stat-item"><span class="stat-num">Refund</span><span class="stat-label">If file fails</span></div>
+                    </div>
+                </div>
+                <div class="visual reveal reveal-delay-1">
+                    <div class="visual-card">
+                        <div class="highlight">Setup Fee – Non-Negotiable</div>
+                        <div class="sub">
+                            <strong>The Setup Fee is paid upfront and covers the initial file verification and review.</strong> Every mandate begins with a complete review of your file and supporting screens. If the file cannot be moved due to sanctions or other file-related issues, we will prepare another file or refund the full amount. If the file is valid but the owner fails agency approvals or immunity checks, the fee is not refunded.
+                        </div>
+                        <div class="divider"></div>
+                        <div class="window-info">Window scheduling:</div>
+                        <div class="window-time">By private appointment only</div>
+                        <div class="trust-row">
+                            <span>Treaty-based</span>
+                            <span>Immunity coordinated</span>
+                            <span>Direct server access</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROCESS FLOW -->
+        <section id="process">
+            <div class="container">
+                <h2 class="section-title reveal">What to <span class="gold">Submit</span> &amp; What <span class="gold">Happens Next</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Your path from submission to settlement.</p>
+                <div class="flow-wrapper">
+                    <div class="flow-step reveal"><div class="step-number">01</div><span class="icon">📄</span><h3>Submit Your File</h3><p>Provide the M0/M1 file and all supporting screens (Black, Blue, Yellow).</p></div>
+                    <div class="flow-step reveal reveal-delay-1"><div class="step-number">02</div><span class="icon">🔍</span><h3>Initial Verification</h3><p>Authenticity, ownership, and treaty alignment review.</p></div>
+                    <div class="flow-step reveal reveal-delay-2"><div class="step-number">03</div><span class="icon">🛡️</span><h3>Immunity &amp; Legal</h3><p>Coordination of immunity documentation and legal compliance.</p></div>
+                    <div class="flow-step reveal reveal-delay-3"><div class="step-number">04</div><span class="icon">⏳</span><h3>Server Window</h3><p>Pre-booked 45-minute multi-party screen verification. Depending on the master account with the M0 in it, the need for the 3rd screen is explained for check and balancing. Our operator can pull two of the bank screens, but the third must be pulled by another operator or the bank.</p></div>
+                    <div class="flow-step reveal reveal-delay-4"><div class="step-number">05</div><span class="icon">💸</span><h3>Execution &amp; Settlement</h3><p>Monetization and transfer via common-account protocols. Client or representative may be required to be present.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPABILITIES -->
+        <section id="overview">
+            <div class="container">
+                <h2 class="section-title reveal">Capabilities <span class="gold">▸</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Full-spectrum services for high-value mandates, from file verification to monetization.</p>
+                <div class="cap-grid">
+                    <div class="cap-card reveal"><div class="icon-wrap">📄</div><h3>File Verification</h3><p>Authentication of M0/M1 files and supporting screens</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">🔗</div><h3>IPIP / S2S</h3><p>Inter-Platform and System-to-System relay</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">💳</div><h3>Visa 101 / 201</h3><p>Visa protocol coordination (physical card required)</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">📊</div><h3>L2L / DTC</h3><p>Ledger-to-Ledger and Direct Confirmation</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">⚙️</div><h3>API &amp; MDL</h3><p>API integration and Manual Download coordination</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">🏦</div><h3>Pallets &amp; Metals</h3><p>Sequential pallets, gold, silver, diamonds</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">💸</div><h3>Credit / Cash Transfer</h3><p>Common-account to common-account movement</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">🏛️</div><h3>M0/M1 Monetization</h3><p>Full monetization with treaty-based authority</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRUST -->
+        <section class="trust-section">
+            <div class="container">
+                <div class="content reveal">
+                    <div class="badge badge-white">Setup Fee – Refund if File Fails</div>
+                    <div class="highlight-box">
+                        <p><strong>If the file cannot be moved due to sanctions or other file-related issues, we will prepare another file for you or refund the full Setup Fee.</strong> However, if the file passes initial verification but the owner or client fails agency approvals or immunity checks, the fee is non-refundable. We only proceed with mandates we can execute, and we are transparent about this distinction.</p>
+                    </div>
+                    <p style="color:var(--text-secondary); font-size:0.8rem;">This policy is non-negotiable and applies to every engagement.</p>
+                    <div style="margin-top:10px;">
+                        <span class="exec-guarantee">✓ 100% Execution Guarantee for approved mandates</span>
+                    </div>
+                </div>
+                <div class="badge-row reveal">
+                    <span>ECB compliant</span>
+                    <span>Sovereign treasury certified</span>
+                    <span>Treaty-based authority</span>
+                    <span>Immunity coordinated</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING -->
+        <section id="terms">
+            <div class="container">
+                <h2 class="section-title reveal">Engagement <span class="gold">Terms</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Clear, transparent, and structured for institutional execution.</p>
+                <div class="pricing-grid">
+                    <div class="pricing-card reveal">
+                        <div class="amount">$250,000 <small>minimum setup</small></div>
+                        <div class="setup-detail">
+                            <div class="line"><span class="label">50% upfront</span><span class="value">upon contract signature</span></div>
+                            <div class="line"><span class="label">50% upon disbursement</span><span class="value">after successful settlement</span></div>
+                        </div>
+                        <div class="success-fee-block">
+                            <span class="label">Success Fee</span>
+                            <span class="value">5% <small>of total cleared amount</small></span>
+                        </div>
+                        <div class="policy-note">⏤ Setup Fee – Non-negotiable · Refund if file fails</div>
+                        <div class="reimbursement-note">
+                            <strong>Full refund</strong> if the file cannot be moved due to sanctions or file-related issues.<br>
+                            <strong>No refund</strong> if the file passes but the client fails agency approvals or immunity checks.
+                        </div>
+                    </div>
+                    <div class="pricing-card reveal reveal-delay-1">
+                        <div style="font-weight:700; color:var(--gold); font-size:1.1rem; margin-bottom:4px;">Included in the Fee</div>
+                        <div style="color:var(--text-secondary); font-size:0.75rem; margin-bottom:14px;">Every engagement covers the full operational scope</div>
+                        <ul style="list-style:none; margin-top:6px;">
+                            <li style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.8rem; display:flex; gap:10px; color:#D0D8E0;"><span style="color:var(--gold);">▸</span> File verification and initial screen review</li>
+                            <li style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.8rem; display:flex; gap:10px; color:#D0D8E0;"><span style="color:var(--gold);">▸</span> SPV setup and full onboarding in a compliant jurisdiction</li>
+                            <li style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.8rem; display:flex; gap:10px; color:#D0D8E0;"><span style="color:var(--gold);">▸</span> Receiving account with one of our partner banks</li>
+                            <li style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.8rem; display:flex; gap:10px; color:#D0D8E0;"><span style="color:var(--gold);">▸</span> Direct banker coordination for S2S/IPIP/IPID download window</li>
+                            <li style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.8rem; display:flex; gap:10px; color:#D0D8E0;"><span style="color:var(--gold);">▸</span> Transactional compliance and ongoing legal oversight</li>
+                            <li style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.8rem; display:flex; gap:10px; color:#D0D8E0;"><span style="color:var(--gold);">▸</span> Disbursement under client instruction with full visibility</li>
+                        </ul>
+                        <div style="margin-top:14px; border-top:1px solid rgba(255,255,255,0.06); padding-top:12px; color:var(--text-secondary); font-size:0.7rem; text-align:center;">
+                            <span style="color:var(--gold); font-weight:700;">100% execution guarantee</span> for all approved mandates – backed by our refund policy.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIMELINE -->
+        <section id="timeline">
+            <div class="container">
+                <h2 class="section-title reveal">Timeline</h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Your journey from submission to full settlement.</p>
+                <div class="timeline-wrapper">
+                    <div class="timeline-item reveal"><div class="step-marker">01</div><div class="step-content"><div class="step-num">Step 1</div><h4>Intake Review</h4><p>1–3 business days</p></div></div>
+                    <div class="timeline-item reveal"><div class="step-marker">02</div><div class="step-content"><div class="step-num">Step 2</div><h4>SPV Formation &amp; Account Setup</h4><p>5–7 business days post contract</p></div></div>
+                    <div class="timeline-item reveal"><div class="step-marker">03</div><div class="step-content"><div class="step-num">Step 3</div><h4>Bank Coordination</h4><p>Disbursement window scheduled upon fund location confirmation</p></div></div>
+                    <div class="timeline-item reveal"><div class="step-marker">04</div><div class="step-content"><div class="step-num">Step 4</div><h4>Full Settlement</h4><p>Usually completed within 14–21 business days after funds are located</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ELIGIBILITY -->
+        <section class="eligibility-section">
+            <div class="container">
+                <h3 class="section-title reveal" style="font-size:2rem;">Eligibility Requirements</h3>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">To proceed with this service, clients must provide:</p>
+                <div class="elig-grid">
+                    <div class="elig-item reveal"><span class="icon">🪪</span><span class="text">Valid passports and address proofs for all UBOs</span></div>
+                    <div class="elig-item reveal"><span class="icon">🏢</span><span class="text">Corporate documents (if applicable)</span></div>
+                    <div class="elig-item reveal"><span class="icon">💰</span><span class="text">Clear source-of-funds summary</span></div>
+                    <div class="elig-item reveal"><span class="icon">📄</span><span class="text">A copy or confirmation of the transaction to be cleared</span></div>
+                    <div class="elig-item reveal"><span class="icon">✍️</span><span class="text">Signed engagement contract and first payment</span></div>
+                </div>
+                <p class="elig-disclaimer reveal">We do not onboard anonymous clients or clear transfers from unverified sources. All processes follow international AML/CFT guidelines.</p>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <div class="container">
+                <h2 class="section-title reveal">Frequently Asked <span class="gold">Questions</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Everything you need to know before engaging.</p>
+                <div class="faq-list">
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>Is the setup fee negotiable?</h4><span class="toggle">▼</span></div><div class="answer"><p>No. The $250,000 minimum reflects the legal, compliance, and banking resources mobilized on your behalf. We work with a small number of serious clients at a time. Operational costs – including attorney fees, immunity documentation, server windows, and file verification – are incurred immediately upon initiation. We do not finance operations. This protects both parties: you receive a full refund if your file fails, and we are not exposed to unfunded risk.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>What is the refund policy exactly?</h4><span class="toggle">▼</span></div><div class="answer"><p><strong>If the file cannot be moved because of sanctions or other file-related issues, we will prepare another file for you or refund the full amount.</strong> However, if the file passes initial verification but the owner or client fails agency approvals or immunity checks, the fee is non-refundable. The distinction is clear: file failure = refund; client failure = no refund.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>Do you guarantee execution?</h4><span class="toggle">▼</span></div><div class="answer"><p>Yes. We provide a <strong>100% execution guarantee for all approved mandates</strong>. If we cannot execute after approval due to file-related issues, you are fully refunded. We only move forward with mandates we are confident we can complete.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>What is the difference between Visa 101 and 201?</h4><span class="toggle">▼</span></div><div class="answer"><p>Visa 101 and 201 are historical protocol layers for fund organisation. Our process uses direct common-account access; Visa coordination is available for legacy setups.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>Do I need to be present in person?</h4><span class="toggle">▼</span></div><div class="answer"><p>Yes, for the execution phase you or a legally authorised representative may be required to be present. This is a requirement of the immunity protocol.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>How is M0/M1 monetized?</h4><span class="toggle">▼</span></div><div class="answer"><p>We monetize M0/M1 authority using corresponding treaty-based assets, following international frameworks under full compliance.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>What if my file is a mirror or from an unauthorised source?</h4><span class="toggle">▼</span></div><div class="answer"><p>We do not engage with mirrored or unauthorised files. If the file is not a genuine master file, we will not proceed and the fee is reimbursed (file failure).</p></div></div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- end view-clearing -->
+
+    <!-- ============================================================
+         VIEW 2: HARD ASSET MONETIZATION & PALLETS
+    ============================================================ -->
+    <div class="service-view" id="view-hardassets">
+
+        <!-- HERO -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="content reveal">
+                    <div class="badge">◈ Hard Asset Monetization & Trade</div>
+                    <h1>Hard Asset <span class="gold">Monetization</span> &amp; Sequential Pallets</h1>
+                    <p class="hero-description">
+                        <strong>For asset owners with physical gold, diamonds, sequential pallets, or cash reserves,</strong> we offer a direct monetization pathway through common-account to common-account transfer. Our top-tier trading desk provides institutional liquidity with rapid execution – typically within 72 hours of bank confirmation.
+                    </p>
+                    <div class="hero-cta">
+                        <button class="btn btn-primary" onclick="openActiveServiceModal()">Submit Asset Request</button>
+                        <a href="#hardasset-process" class="btn btn-outline">View Process</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item"><span class="stat-num">72h</span><span class="stat-label">Typical monetization</span></div>
+                        <div class="stat-item"><span class="stat-num">15%</span><span class="stat-label">Indicative weekly yield*</span></div>
+                        <div class="stat-item"><span class="stat-num">Tier 1</span><span class="stat-label">Trading desk access</span></div>
+                    </div>
+                    <p style="font-size:0.6rem; color:var(--text-muted); margin-top:8px;">*Indicative yield, subject to market conditions and trade performance. Not guaranteed.</p>
+                </div>
+                <div class="visual reveal reveal-delay-1">
+                    <div class="visual-card">
+                        <div class="highlight">Common Account Transfer</div>
+                        <div class="sub">
+                            <strong>Monetization is placed directly into the central account.</strong> Not through SWIFT for initial placement – we use common-account to common-account credit transfer. Our top-tier trader handles gold SKR and all hard asset classes.
+                        </div>
+                        <div class="divider"></div>
+                        <div class="window-info">Window scheduling:</div>
+                        <div class="window-time">By private appointment only</div>
+                        <div class="trust-row">
+                            <span>Gold SKR</span>
+                            <span>Sequential Pallets</span>
+                            <span>Diamonds</span>
+                            <span>Cash</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HARD ASSET PROCESS -->
+        <section id="hardasset-process">
+            <div class="container">
+                <h2 class="section-title reveal">Hard Asset <span class="gold">Procedure</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">A formalized process for physical assets, SKR, and pallet monetization.</p>
+                <div class="flow-wrapper">
+                    <div class="flow-step reveal"><div class="step-number">01</div><span class="icon">📋</span><h3>Submit Asset Details</h3><p>Complete the Hard Asset RFQ with SKR, CIS, or asset documentation.</p></div>
+                    <div class="flow-step reveal reveal-delay-1"><div class="step-number">02</div><span class="icon">🏦</span><h3>Banker & Trader Intro</h3><p>Our banker's card info provided after CIS/SKR receipt for swift chat.</p></div>
+                    <div class="flow-step reveal reveal-delay-2"><div class="step-number">03</div><span class="icon">💬</span><h3>Swift Chat Verification</h3><p>Banker-to-banker swift chat opens showing SKR and readiness to block funds.</p></div>
+                    <div class="flow-step reveal reveal-delay-3"><div class="step-number">04</div><span class="icon">💳</span><h3>Common Account Transfer</h3><p>Funds placed into central account via common-account to common-account.</p></div>
+                    <div class="flow-step reveal reveal-delay-4"><div class="step-number">05</div><span class="icon">📈</span><h3>Trade & Yield</h3><p>Assets enter trade – indicative yield of up to 15% weekly, subject to performance.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HARD ASSET DETAILS -->
+        <section>
+            <div class="container">
+                <h2 class="section-title reveal">Asset Classes <span class="gold">Covered</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Our trading desk handles physical and digital value instruments with institutional grade execution.</p>
+                <div class="cap-grid">
+                    <div class="cap-card reveal"><div class="icon-wrap">🥇</div><h3>Gold & SKR</h3><p>Safekeeping Receipts, physical gold, bullion</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">💎</div><h3>Diamonds & Stones</h3><p>Certified stones with verification</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">📦</div><h3>Sequential Pallets</h3><p>Physical pallets brought into the system daily</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">💵</div><h3>Cash Reserves</h3><p>Physical cash monetization via common account</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">🏦</div><h3>Central Account Placement</h3><p>Direct placement into central account via credit transfer</p></div>
+                    <div class="cap-card reveal"><div class="icon-wrap">📊</div><h3>Tier 1 Trade</h3><p>Access to institutional trading desk with competitive yields</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRUST -->
+        <section class="trust-section">
+            <div class="container">
+                <div class="content reveal">
+                    <div class="badge badge-white">72-Hour Monetization Window</div>
+                    <div class="highlight-box">
+                        <p><strong>Our banker is always available.</strong> Once the swift chat is opened and SKR is shown, funds can be blocked for monetization and trade within 72 hours. We arrange a call with the asset owner directly to confirm readiness.</p>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <span class="exec-guarantee">✓ Top Tier 1 Trader for Gold SKR and all hard assets</span>
+                    </div>
+                </div>
+                <div class="badge-row reveal">
+                    <span>Direct swift chat</span>
+                    <span>Central account placement</span>
+                    <span>Common account transfer</span>
+                    <span>Daily monetization</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- HARD ASSET FAQ -->
+        <section>
+            <div class="container">
+                <h2 class="section-title reveal">Hard Asset <span class="gold">FAQ</span></h2>
+                <div class="section-divider"></div>
+                <p class="section-sub reveal">Common questions about hard asset monetization.</p>
+                <div class="faq-list">
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>What is the minimum asset value for monetization?</h4><span class="toggle">▼</span></div><div class="answer"><p>We consider hard assets starting at $500,000 USD equivalent. For larger amounts (up to $250M), please provide justification and supporting documentation.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>How does the swift chat verification work?</h4><span class="toggle">▼</span></div><div class="answer"><p>After receiving your CIS and SKR, our banker's card information is provided. Your banker opens a swift chat showing the SKR and readiness to block funds. Our banker responds with account information and proof of excess funds for monetization.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>What is the typical trade yield?</h4><span class="toggle">▼</span></div><div class="answer"><p>The indicative base trade yield is up to 15% weekly, subject to market conditions and trade performance. Depending on the amount brought in, clients may qualify for higher yield tiers. Our trading desk will confirm the applicable rate during the engagement call.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>How long does monetization take?</h4><span class="toggle">▼</span></div><div class="answer"><p>Once the swift chat verification is complete, monetization typically takes 72 hours. Funds are placed into the central account via common-account to common-account transfer.</p></div></div>
+                    <div class="faq-item reveal"><div class="question" onclick="toggleFaq(this)"><h4>Can physical pallets be monetized?</h4><span class="toggle">▼</span></div><div class="answer"><p>Yes. We bring sequential pallets into the system almost daily. Physical pallets and digital M0 are separate authorities – we handle both through distinct protocols. For physical pallets, our team can arrange the necessary logistics.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- end view-hardassets -->
+
+    <!-- CTA SECTION -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="reveal">Priority <span class="gold">Engagement</span></h2>
+            <p class="reveal">We accept a strictly limited number of mandates per quarter. Submit your request now for a confidential review.</p>
+            <button class="btn btn-primary btn-lg reveal" onclick="openActiveServiceModal()">Request Engagement</button>
+            <div class="limit-note reveal">Current quarter: 2 of 3 mandates allocated</div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#" onclick="openNdaModal(); return false;">NDA</a>
+                <a href="#" onclick="openTermsModal(); return false;">Terms & Conditions</a>
+                <a href="#" onclick="openActiveServiceModal(); return false;">Engagement Form</a>
+            </div>
+            <p>© 2025 S2C Global – Institutional Clearing & Asset Services. All rights reserved.</p>
+            <div class="disclaimer">
+                This website and its contents are provided for informational purposes only and do not constitute an offer, solicitation, or recommendation to buy or sell any securities, financial instruments, or assets. 
+                S2C Global does not provide investment advice. All engagements are subject to due diligence, compliance with applicable laws, and execution of definitive agreements. 
+                Past performance is not indicative of future results. Digital signature on NDA and acceptance of terms are binding.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+         DISCRETION BANNER
+    ============================================================ -->
+    <div class="discretion-banner" id="discretionBanner">
+        <span class="icon">🔒</span>
+        <p><strong>Confidential.</strong> This platform is intended for qualified institutional and private clients only. By continuing, you acknowledge our non-disclosure terms and agree to maintain strict confidentiality.</p>
+        <button class="btn-accept" onclick="acceptDiscretion()">I Understand</button>
+    </div>
+
+    <!-- ============================================================
+         MODAL: NDA
+    ============================================================ -->
+    <div class="modal-overlay" id="ndaModal" onclick="closeModalOnOverlay(event, 'ndaModal')">
+        <div class="modal" onclick="event.stopPropagation();">
+            <button class="close" onclick="closeModal('ndaModal')">&times;</button>
+            <h3>Non-Disclosure <span class="gold">Agreement</span></h3>
+            <p class="modal-sub">This NDA governs all communications between S2C Global and the client. Please read carefully and sign digitally.</p>
+            <div class="terms-scroll">
+                <p><strong>THIS NON-DISCLOSURE AGREEMENT</strong> ("Agreement") is entered into by and between:</p>
+                <p><strong>S2C Global</strong> ("S2C" or "Disclosing Party"), with principal place of business at [Registered Address], and</p>
+                <p><strong>The Client</strong> ("Receiving Party"), whose details are provided below.</p>
+                <p><strong>WHEREAS</strong>, the parties wish to explore potential business opportunities related to institutional clearing, asset execution, monetization of M0/M1 funds, hard assets, and related financial services (the "Purpose").</p>
+                <p><strong>1. Confidential Information.</strong> "Confidential Information" means any and all information disclosed by either party to the other, whether orally, in writing, or in any other form, including but not limited to: financial data, transaction details, client identities, bank account information, routing numbers, SKR documentation, M0/M1 files, trade information, technical data, business plans, and any other proprietary information.</p>
+                <p><strong>2. Obligations.</strong> The Receiving Party agrees to (a) hold Confidential Information in strict confidence; (b) not disclose Confidential Information to any third party without prior written consent; (c) use Confidential Information solely for the Purpose; (d) protect Confidential Information with the same degree of care used to protect its own confidential information, but not less than reasonable care.</p>
+                <p><strong>3. Exclusions.</strong> Confidential Information does not include information that: (a) is or becomes publicly available through no breach; (b) was lawfully in the Receiving Party's possession prior to disclosure; (c) is independently developed without use of Confidential Information; (d) is required to be disclosed by law or court order, provided the Receiving Party gives prompt notice.</p>
+                <p><strong>4. Term.</strong> This Agreement shall remain in effect for a period of five (5) years from the date of signature, or until terminated by mutual written agreement.</p>
+                <p><strong>5. No License.</strong> Nothing in this Agreement grants any license, trademark, copyright, or other intellectual property right.</p>
+                <p><strong>6. Return of Information.</strong> Upon request, the Receiving Party shall return or destroy all Confidential Information and certify such destruction in writing.</p>
+                <p><strong>7. Remedies.</strong> The parties acknowledge that breach of this Agreement may cause irreparable harm. The Disclosing Party shall be entitled to injunctive relief in addition to any other remedies available at law.</p>
+                <p><strong>8. Governing Law.</strong> This Agreement shall be governed by and construed in accordance with the laws of [Jurisdiction], without regard to conflict of law principles.</p>
+                <p><strong>9. Entire Agreement.</strong> This Agreement constitutes the entire understanding between the parties regarding confidentiality and supersedes all prior agreements.</p>
+                <p><strong>BY CLICKING "SIGN DIGITALLY" AND PROVIDING YOUR INFORMATION BELOW, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THIS NON-DISCLOSURE AGREEMENT.</strong></p>
+            </div>
+            <form id="ndaForm" data-subject="NDA Signature - S2C Global">
+                <div class="form-group">
+                    <label class="required">Full Legal Name</label>
+                    <input type="text" name="nda_name" id="ndaName" placeholder="Enter your full legal name" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">Email</label>
+                    <input type="email" name="nda_email" id="ndaEmail" placeholder="Enter your email" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">Company / Entity (if applicable)</label>
+                    <input type="text" name="nda_company" id="ndaCompany" placeholder="Enter company name or 'Individual'" required />
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="text" name="nda_date" id="ndaDate" readonly value="" />
+                </div>
+                <div class="nda-signature-area" id="ndaSignatureArea" style="display:none;">
+                    <div class="signature-line" id="ndaSignatureText"></div>
+                    <div class="signature-meta">Digitally signed by <span id="ndaSignedName"></span> on <span id="ndaSignedDate"></span></div>
+                </div>
+                <button type="button" class="submit-btn" id="ndaSignBtn" onclick="signNda()">Sign Digitally & Accept NDA</button>
+                <div class="success-message" id="ndaSuccess">✅ NDA signed and accepted. You may now proceed with your engagement.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: TERMS & CONDITIONS
+    ============================================================ -->
+    <div class="modal-overlay" id="termsModal" onclick="closeModalOnOverlay(event, 'termsModal')">
+        <div class="modal" onclick="event.stopPropagation();">
+            <button class="close" onclick="closeModal('termsModal')">&times;</button>
+            <h3>Terms & <span class="gold">Conditions</span></h3>
+            <p class="modal-sub">Terms and Conditions for S2C Global Client Engagement Form</p>
+            <div class="terms-scroll" style="max-height:250px;">
+                <p><strong>By submitting the S2C Global Client Engagement Form, the client agrees to the following terms and conditions:</strong></p>
+                <p><strong>1. Submission of Engagement Form.</strong> The client completes and submits the engagement form, providing accurate and complete information about their funding requirements, identity, and supporting documentation.</p>
+                <p><strong>2. Setup Fee.</strong> Upon submitting the engagement form, the client acknowledges that a minimum setup fee may apply. For M0/M1 Clearing services, the minimum setup fee is $250,000 (50% upfront, 50% upon disbursement). For Hard Asset services, fees and terms will be specified in the engagement letter. The fee validates the submission and covers costs associated with file verification, SPV setup (if applicable), legal compliance, and operational infrastructure.</p>
+                <p><strong>3. Refund Policy.</strong> If the client's mandate does not pass our initial verification due to the file being unmovable because of sanctions or other file-related issues, the setup fee will be reimbursed in full. However, if the file passes initial verification but the client or owner fails agency approvals or immunity checks, the fee is non-refundable. This distinction is fundamental: file failure = refund; client failure = no refund.</p>
+                <p><strong>4. Success Fee.</strong> Upon successful settlement, a 5% success fee applies to the total cleared amount (for M0/M1 Clearing). For Hard Asset services, the success fee or trade participation will be defined in the engagement letter.</p>
+                <p><strong>5. Review and Engagement Letter.</strong> S2C Global will review the submitted engagement form and send the client a customized engagement letter within 1 to 3 business days.</p>
+                <p><strong>6. Execution Guarantee.</strong> For all approved mandates, S2C Global provides a 100% execution guarantee. If execution cannot be completed after approval due to file-related issues, the client is fully refunded. Client-related failures are not covered.</p>
+                <p><strong>7. Accuracy of Information.</strong> The client is responsible for providing accurate and complete information. S2C Global is not liable for any errors, inaccuracies, or omissions in the information provided by the client.</p>
+                <p><strong>8. Confidentiality.</strong> All information provided by the client will be treated with the utmost confidentiality, in accordance with the signed NDA. Information is used solely for evaluating the client's requirements and providing engagement services.</p>
+                <p><strong>9. Compliance.</strong> All processes follow international AML/CFT guidelines. S2C Global reserves the right to refuse service to any client that does not meet compliance requirements.</p>
+                <p><strong>10. No Investment Advice.</strong> S2C Global does not provide investment advice. Any yields or returns mentioned are indicative and subject to market risk. Past performance is not indicative of future results.</p>
+                <p><strong>11. Changes to Terms.</strong> S2C Global reserves the right to modify these terms at any time. Clients are encouraged to review periodically.</p>
+                <p><strong>By submitting the engagement form and checking the acceptance box, the client acknowledges that they understand and accept these terms and conditions.</strong></p>
+            </div>
+            <div class="form-group">
+                <label>I accept the Terms and Conditions</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="termsAccept" />
+                    <label for="termsAccept">I have read and agree to the Terms and Conditions outlined above.</label>
+                </div>
+            </div>
+            <button type="button" class="submit-btn" onclick="acceptTerms()">I Accept</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: ENGAGEMENT FORM (M0/M1 CLEARING)
+    ============================================================ -->
+    <div class="modal-overlay" id="engagementModal" onclick="closeModalOnOverlay(event, 'engagementModal')">
+        <div class="modal modal-wide" onclick="event.stopPropagation();">
+            <button class="close" onclick="closeModal('engagementModal')">&times;</button>
+            <h3>Request <span class="gold">Engagement</span></h3>
+            <p class="modal-sub">Complete this form to submit your mandate for M0/M1 clearing and asset execution. Fields marked with * are required.</p>
+            <form id="engagementForm" data-subject="New Engagement Request - S2C Global Clearing" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="required">1. Requested Transfer Amount (in USD)</label>
+                    <input type="text" name="eng_amount" id="engAmount" placeholder="Specify transfer amount in USD ($500,000 – $250M)" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">2. Other Currencies</label>
+                    <select name="eng_currency" id="engCurrency" required>
+                        <option value="">Select option</option>
+                        <option value="USD only">No, only USD</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group" id="engCurrencyOtherGroup" style="display:none;">
+                    <label>Specify Other Currency</label>
+                    <input type="text" name="eng_currency_other" id="engCurrencyOther" placeholder="Specify currency" />
+                </div>
+                <div class="form-group">
+                    <label class="required">3. Bank of Origin for Transfer</label>
+                    <input type="text" name="eng_bank_origin" id="engBankOrigin" placeholder="Full name and country of the sending bank" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">4. Purpose of Funds</label>
+                    <textarea name="eng_purpose" id="engPurpose" placeholder="Briefly describe the intended use of funds (trade finance, project finance, investment, working capital)" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="required">5. Source of Funds (Select all that apply)</label>
+                    <div class="checkbox-group"><input type="checkbox" name="eng_source_corporate" id="srcCorporate" /><label for="srcCorporate">Corporate Profits</label></div>
+                    <div class="checkbox-group"><input type="checkbox" name="eng_source_investment" id="srcInvestment" /><label for="srcInvestment">Investment Returns</label></div>
+                    <div class="checkbox-group"><input type="checkbox" name="eng_source_loan" id="srcLoan" /><label for="srcLoan">Loan Proceeds</label></div>
+                    <div class="checkbox-group"><input type="checkbox" name="eng_source_trade" id="srcTrade" /><label for="srcTrade">Trade Revenues</label></div>
+                    <div class="checkbox-group"><input type="checkbox" name="eng_source_inheritance" id="srcInheritance" /><label for="srcInheritance">Inheritance</label></div>
+                    <div class="checkbox-group"><input type="checkbox" name="eng_source_other" id="srcOther" /><label for="srcOther">Other</label></div>
+                    <input type="text" name="eng_source_other_text" id="srcOtherText" placeholder="If other, please specify" style="margin-top:6px; display:none;" />
+                </div>
+                <div class="form-group">
+                    <label class="required">6. Desired Finalization Date</label>
+                    <input type="date" name="eng_date" id="engDate" required />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="required">7. Authorized Signatory – First Name</label>
+                        <input type="text" name="eng_first_name" id="engFirstName" placeholder="First name" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="required">Last Name</label>
+                        <input type="text" name="eng_last_name" id="engLastName" placeholder="Last name" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="required">8. Email</label>
+                    <input type="email" name="eng_email" id="engEmail" placeholder="Enter your email" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">9. Phone (Include Country Code)</label>
+                    <input type="tel" name="eng_phone" id="engPhone" placeholder="+1 234 567 890" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">10. Company Name</label>
+                    <input type="text" name="eng_company" id="engCompany" placeholder="Company name" required />
+                </div>
+                <div class="form-group">
+                    <label>11. Website</label>
+                    <input type="text" name="eng_website" id="engWebsite" placeholder="Website URL (optional)" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="required">12. Address – City</label>
+                        <input type="text" name="eng_city" id="engCity" placeholder="City" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="required">Country</label>
+                        <input type="text" name="eng_country" id="engCountry" placeholder="Country" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>13. Relevant Documents</label>
+                    <div class="file-upload-area" id="fileUploadArea" onclick="document.getElementById('fileInput').click()">
+                        <span id="fileUploadText">📎 Click to upload files – contracts, invoices, presentations, or supporting documents</span>
+                    </div>
+                    <input type="file" name="eng_files" id="fileInput" multiple style="display:none;" onchange="handleFileUpload(event)" />
+                    <ul class="file-list" id="fileList"></ul>
+                </div>
+                <div class="form-group">
+                    <label>NDA Acceptance</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="engNdaAccept" />
+                        <label for="engNdaAccept">I have read and signed the <a href="#" onclick="rememberAndOpenNda('engagementModal'); return false;">Non-Disclosure Agreement</a>.</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Terms Acceptance</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="engTermsAccept" />
+                        <label for="engTermsAccept">I accept the <a href="#" onclick="rememberAndOpenTerms('engagementModal'); return false;">Terms and Conditions</a>.</label>
+                    </div>
+                </div>
+                <button type="button" class="submit-btn" onclick="submitEngagement()">Submit Engagement Request</button>
+                <div class="success-message" id="engSuccess">✅ Engagement request submitted. Our team will contact you within 1-3 business days.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: HARD ASSET FORM
+    ============================================================ -->
+    <div class="modal-overlay" id="hardAssetModal" onclick="closeModalOnOverlay(event, 'hardAssetModal')">
+        <div class="modal modal-wide" onclick="event.stopPropagation();">
+            <button class="close" onclick="closeModal('hardAssetModal')">&times;</button>
+            <h3>Hard Asset <span class="gold">Monetization Request</span></h3>
+            <p class="modal-sub">Submit your hard asset details for monetization and trade. Our team will respond within 72 hours.</p>
+            <form id="hardAssetForm" data-subject="New Hard Asset Request - S2C Global" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="required">1. Asset Type</label>
+                    <select name="ha_asset_type" id="haAssetType" required>
+                        <option value="">Select asset type</option>
+                        <option value="Gold SKR">Gold SKR / Safekeeping Receipt</option>
+                        <option value="Physical Gold">Physical Gold / Bullion</option>
+                        <option value="Diamonds">Diamonds / Stones</option>
+                        <option value="Sequential Pallets">Sequential Pallets</option>
+                        <option value="Cash">Cash Reserves</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group" id="haOtherGroup" style="display:none;">
+                    <label>Specify Other Asset</label>
+                    <input type="text" name="ha_other" id="haOtherText" placeholder="Specify asset type" />
+                </div>
+                <div class="form-group">
+                    <label class="required">2. Estimated Asset Value (USD)</label>
+                    <input type="text" name="ha_value" id="haValue" placeholder="Estimated value in USD" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">3. Bank of Origin / Custodian</label>
+                    <input type="text" name="ha_bank" id="haBank" placeholder="Full name and country of the bank/custodian" required />
+                </div>
+                <div class="form-group">
+                    <label>4. SKR / CIS Documentation</label>
+                    <div class="file-upload-area" id="haFileUploadArea" onclick="document.getElementById('haFileInput').click()">
+                        <span id="haFileUploadText">📎 Upload SKR, CIS, or asset documentation</span>
+                    </div>
+                    <input type="file" name="ha_files" id="haFileInput" multiple style="display:none;" onchange="handleHaFileUpload(event)" />
+                    <ul class="file-list" id="haFileList"></ul>
+                </div>
+                <div class="form-group">
+                    <label class="required">5. Authorized Signatory – Full Name</label>
+                    <input type="text" name="ha_name" id="haName" placeholder="Full name" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">6. Email</label>
+                    <input type="email" name="ha_email" id="haEmail" placeholder="Email address" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">7. Phone (Include Country Code)</label>
+                    <input type="tel" name="ha_phone" id="haPhone" placeholder="+1 234 567 890" required />
+                </div>
+                <div class="form-group">
+                    <label class="required">8. Company / Entity</label>
+                    <input type="text" name="ha_company" id="haCompany" placeholder="Company name" required />
+                </div>
+                <div class="form-group">
+                    <label>9. Desired Trade / Monetization Timeline</label>
+                    <select name="ha_timeline" id="haTimeline">
+                        <option value="">Select timeline</option>
+                        <option value="Immediate">Immediate (within 72 hours)</option>
+                        <option value="1 week">Within 1 week</option>
+                        <option value="1 month">Within 1 month</option>
+                        <option value="Flexible">Flexible</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>NDA Acceptance</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="haNdaAccept" />
+                        <label for="haNdaAccept">I have read and signed the <a href="#" onclick="rememberAndOpenNda('hardAssetModal'); return false;">Non-Disclosure Agreement</a>.</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Terms Acceptance</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="haTermsAccept" />
+                        <label for="haTermsAccept">I accept the <a href="#" onclick="rememberAndOpenTerms('hardAssetModal'); return false;">Terms and Conditions</a>.</label>
+                    </div>
+                </div>
+                <button type="button" class="submit-btn" onclick="submitHardAsset()">Submit Hard Asset Request</button>
+                <div class="success-message" id="haSuccess">✅ Hard asset request submitted. Our trading desk will contact you within 72 hours.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // ============================================================
+        // CONFIGURATION – EMAIL ATUALIZADO
+        // ============================================================
+        const FORM_ENDPOINT = 'https://formsubmit.co/ajax/sc.plataformas12@gmail.com';
+
+        // ============================================================
+        // PRELOADER
+        // ============================================================
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+                document.body.style.overflow = 'visible';
+            }, 600);
+        });
+        document.body.style.overflow = 'hidden';
+
+        // ============================================================
+        // CURRENT SERVICE STATE
+        // ============================================================
+        let currentService = 'clearing';
+        let previousModalBeforeNda = null;
+
+        // ============================================================
+        // SCROLL PROGRESS & HEADER SHADOW
+        // ============================================================
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('scrollProgress').style.width = progress + '%';
+
+            const header = document.getElementById('header');
+            if (scrollTop > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // ============================================================
+        // SMOOTH SCROLL
+        // ============================================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === "#" || href === "#!") return;
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // ============================================================
+        // SERVICE SWITCHING
+        // ============================================================
+        function switchService(service, navLink) {
+            const viewClearing = document.getElementById('view-clearing');
+            const viewHardAssets = document.getElementById('view-hardassets');
+            const btnClearing = document.getElementById('btnClearing');
+            const btnHardAssets = document.getElementById('btnHardAssets');
+
+            currentService = service;
+
+            if (service === 'clearing') {
+                viewClearing.classList.add('active');
+                viewHardAssets.classList.remove('active');
+                btnClearing.classList.add('active');
+                btnHardAssets.classList.remove('active');
+            } else {
+                viewClearing.classList.remove('active');
+                viewHardAssets.classList.add('active');
+                btnClearing.classList.remove('active');
+                btnHardAssets.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+            if (navLink) navLink.classList.add('active');
+            else if (service === 'clearing') document.getElementById('navOverview').classList.add('active');
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    el.classList.add('reveal-visible');
+                } else {
+                    el.classList.remove('reveal-visible');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // OPEN ACTIVE SERVICE MODAL
+        // ============================================================
+        function openActiveServiceModal() {
+            if (currentService === 'clearing') {
+                openModal('engagementModal');
+            } else {
+                openModal('hardAssetModal');
+            }
+        }
+
+        // ============================================================
+        // REVEAL OBSERVER
+        // ============================================================
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal-visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ============================================================
+        // FAQ TOGGLE
+        // ============================================================
+        function toggleFaq(el) {
+            const answer = el.parentElement.querySelector('.answer');
+            const toggle = el.querySelector('.toggle');
+            const isOpen = answer.classList.contains('open');
+            if (isOpen) {
+                answer.classList.remove('open');
+                toggle.classList.remove('open');
+            } else {
+                answer.classList.add('open');
+                toggle.classList.add('open');
+            }
+        }
+
+        // ============================================================
+        // MODAL FUNCTIONS
+        // ============================================================
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = 'visible';
+        }
+        function closeModalOnOverlay(e, id) {
+            if (e.target === document.getElementById(id)) {
+                closeModal(id);
+            }
+        }
+        function openNdaModal() {
+            openModal('ndaModal');
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('ndaDate').value = now.toLocaleDateString('en-US', options);
+        }
+        function openTermsModal() {
+            openModal('termsModal');
+        }
+
+        // ============================================================
+        // RE-OPEN FORM AFTER NDA/TERMS
+        // ============================================================
+        function rememberAndOpenNda(fromModal) {
+            previousModalBeforeNda = fromModal;
+            closeModal(fromModal);
+            openNdaModal();
+        }
+
+        function rememberAndOpenTerms(fromModal) {
+            previousModalBeforeNda = fromModal;
+            closeModal(fromModal);
+            openTermsModal();
+        }
+
+        function returnToPreviousModal() {
+            if (previousModalBeforeNda) {
+                openModal(previousModalBeforeNda);
+                previousModalBeforeNda = null;
+            }
+        }
+
+        // ============================================================
+        // CURRENCY FIELD TOGGLE
+        // ============================================================
+        document.getElementById('engCurrency').addEventListener('change', function() {
+            if (this.value === 'Other') {
+                document.getElementById('engCurrencyOtherGroup').style.display = 'block';
+            } else {
+                document.getElementById('engCurrencyOtherGroup').style.display = 'none';
+            }
+        });
+
+        // ============================================================
+        // SOURCE OF FUNDS TOGGLE
+        // ============================================================
+        document.getElementById('srcOther').addEventListener('change', function() {
+            document.getElementById('srcOtherText').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // ============================================================
+        // HARD ASSET TYPE TOGGLE
+        // ============================================================
+        document.getElementById('haAssetType').addEventListener('change', function() {
+            if (this.value === 'Other') {
+                document.getElementById('haOtherGroup').style.display = 'block';
+            } else {
+                document.getElementById('haOtherGroup').style.display = 'none';
+            }
+        });
+
+        // ============================================================
+        // FILE UPLOAD HANDLING
+        // ============================================================
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            const fileList = document.getElementById('fileList');
+            const uploadArea = document.getElementById('fileUploadArea');
+            const uploadText = document.getElementById('fileUploadText');
+            fileList.innerHTML = '';
+            if (files.length > 0) {
+                uploadText.textContent = `📎 ${files.length} file(s) selected`;
+                uploadArea.classList.add('has-file');
+                for (let i = 0; i < files.length; i++) {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span>${files[i].name}</span><button onclick="removeFile(this, 'fileInput', 'fileList', 'fileUploadArea', 'fileUploadText')">✕</button>`;
+                    fileList.appendChild(li);
+                }
+            }
+        }
+        function handleHaFileUpload(event) {
+            const files = event.target.files;
+            const fileList = document.getElementById('haFileList');
+            const uploadArea = document.getElementById('haFileUploadArea');
+            const uploadText = document.getElementById('haFileUploadText');
+            fileList.innerHTML = '';
+            if (files.length > 0) {
+                uploadText.textContent = `📎 ${files.length} file(s) selected`;
+                uploadArea.classList.add('has-file');
+                for (let i = 0; i < files.length; i++) {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span>${files[i].name}</span><button onclick="removeFile(this, 'haFileInput', 'haFileList', 'haFileUploadArea', 'haFileUploadText')">✕</button>`;
+                    fileList.appendChild(li);
+                }
+            }
+        }
+        function removeFile(btn, inputId, listId, areaId, textId) {
+            const li = btn.parentElement;
+            li.remove();
+            const input = document.getElementById(inputId);
+            input.value = '';
+            const list = document.getElementById(listId);
+            if (list.children.length === 0) {
+                document.getElementById(areaId).classList.remove('has-file');
+                document.getElementById(textId).textContent = '📎 Click to upload files';
+            }
+        }
+
+        // ============================================================
+        // GENERIC FORM SUBMISSION VIA FORMSUBMIT AJAX
+        // ============================================================
+        async function submitFormToEndpoint(formId, successCallback) {
+            const form = document.getElementById(formId);
+            if (!form) return false;
+            const formData = new FormData(form);
+            formData.append('_captcha', 'false');
+            formData.append('_subject', form.getAttribute('data-subject') || 'S2C Global Submission');
+            try {
+                const response = await fetch(FORM_ENDPOINT, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success) {
+                    successCallback();
+                    return true;
+                } else {
+                    throw new Error('FormSubmit returned error');
+                }
+            } catch (error) {
+                console.error('Submission error:', error);
+                alert('An error occurred while submitting the form. Please try again or contact us directly.');
+                return false;
+            }
+        }
+
+        // ============================================================
+        // NDA SIGNING WITH EMAIL NOTIFICATION
+        // ============================================================
+        async function signNda() {
+            const name = document.getElementById('ndaName').value.trim();
+            const email = document.getElementById('ndaEmail').value.trim();
+            const company = document.getElementById('ndaCompany').value.trim();
+            const date = document.getElementById('ndaDate').value;
+
+            if (!name || !email || !company) {
+                alert('Please fill in all required NDA fields (Full Name, Email, Company).');
+                return;
+            }
+
+            const signatureArea = document.getElementById('ndaSignatureArea');
+            const signatureText = document.getElementById('ndaSignatureText');
+            const signedName = document.getElementById('ndaSignedName');
+            const signedDate = document.getElementById('ndaSignedDate');
+            const signBtn = document.getElementById('ndaSignBtn');
+            const success = document.getElementById('ndaSuccess');
+
+            const sent = await submitFormToEndpoint('ndaForm', () => {
+                signatureText.textContent = name;
+                signedName.textContent = name + ' (' + company + ')';
+                signedDate.textContent = date;
+                signatureArea.style.display = 'block';
+                signBtn.disabled = true;
+                signBtn.textContent = '✓ Signed';
+                success.style.display = 'block';
+
+                sessionStorage.setItem('ndaSigned', 'true');
+                sessionStorage.setItem('ndaName', name);
+                sessionStorage.setItem('ndaEmail', email);
+
+                if (previousModalBeforeNda === 'engagementModal') {
+                    document.getElementById('engNdaAccept').checked = true;
+                } else if (previousModalBeforeNda === 'hardAssetModal') {
+                    document.getElementById('haNdaAccept').checked = true;
+                }
+            });
+
+            if (sent) {
+                setTimeout(() => {
+                    closeModal('ndaModal');
+                    if (previousModalBeforeNda) {
+                        returnToPreviousModal();
+                    }
+                }, 2000);
+            }
+        }
+
+        // ============================================================
+        // TERMS ACCEPTANCE
+        // ============================================================
+        function acceptTerms() {
+            if (!document.getElementById('termsAccept').checked) {
+                alert('Please check the box to accept the Terms and Conditions.');
+                return;
+            }
+            sessionStorage.setItem('termsAccepted', 'true');
+
+            if (previousModalBeforeNda === 'engagementModal') {
+                document.getElementById('engTermsAccept').checked = true;
+            } else if (previousModalBeforeNda === 'hardAssetModal') {
+                document.getElementById('haTermsAccept').checked = true;
+            }
+
+            closeModal('termsModal');
+            if (previousModalBeforeNda) {
+                returnToPreviousModal();
+            }
+        }
+
+        // ============================================================
+        // ENGAGEMENT FORM SUBMISSION
+        // ============================================================
+        async function submitEngagement() {
+            const requiredFields = [
+                'engAmount', 'engCurrency', 'engBankOrigin', 'engPurpose',
+                'engDate', 'engFirstName', 'engLastName', 'engEmail',
+                'engPhone', 'engCompany', 'engCity', 'engCountry'
+            ];
+            for (const field of requiredFields) {
+                const el = document.getElementById(field);
+                if (!el.value.trim()) {
+                    alert('Please fill in all required fields. Missing: ' + field.replace('eng', ''));
+                    return;
+                }
+            }
+            if (!document.getElementById('engNdaAccept').checked) {
+                alert('Please accept the NDA before submitting.');
+                return;
+            }
+            if (!document.getElementById('engTermsAccept').checked) {
+                alert('Please accept the Terms and Conditions before submitting.');
+                return;
+            }
+
+            const success = document.getElementById('engSuccess');
+            const sent = await submitFormToEndpoint('engagementForm', () => {
+                success.style.display = 'block';
+            });
+
+            if (sent) {
+                setTimeout(() => {
+                    closeModal('engagementModal');
+                    success.style.display = 'none';
+                    document.querySelectorAll('#engagementForm input, #engagementForm select, #engagementForm textarea').forEach(el => {
+                        el.value = '';
+                        el.checked = false;
+                    });
+                    document.getElementById('fileUploadArea').classList.remove('has-file');
+                    document.getElementById('fileUploadText').textContent = '📎 Click to upload files';
+                    document.getElementById('fileList').innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        // ============================================================
+        // HARD ASSET FORM SUBMISSION
+        // ============================================================
+        async function submitHardAsset() {
+            const requiredFields = ['haAssetType', 'haValue', 'haBank', 'haName', 'haEmail', 'haPhone', 'haCompany'];
+            for (const field of requiredFields) {
+                const el = document.getElementById(field);
+                if (!el.value.trim()) {
+                    alert('Please fill in all required fields. Missing: ' + field.replace('ha', ''));
+                    return;
+                }
+            }
+            if (!document.getElementById('haNdaAccept').checked) {
+                alert('Please accept the NDA before submitting.');
+                return;
+            }
+            if (!document.getElementById('haTermsAccept').checked) {
+                alert('Please accept the Terms and Conditions before submitting.');
+                return;
+            }
+
+            const success = document.getElementById('haSuccess');
+            const sent = await submitFormToEndpoint('hardAssetForm', () => {
+                success.style.display = 'block';
+            });
+
+            if (sent) {
+                setTimeout(() => {
+                    closeModal('hardAssetModal');
+                    success.style.display = 'none';
+                    document.querySelectorAll('#hardAssetForm input, #hardAssetForm select').forEach(el => {
+                        el.value = '';
+                        el.checked = false;
+                    });
+                    document.getElementById('haFileUploadArea').classList.remove('has-file');
+                    document.getElementById('haFileUploadText').textContent = '📎 Upload SKR, CIS, or asset documentation';
+                    document.getElementById('haFileList').innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        // ============================================================
+        // DISCRETION BANNER
+        // ============================================================
+        function acceptDiscretion() {
+            document.getElementById('discretionBanner').classList.remove('visible');
+            sessionStorage.setItem('discretionAccepted', 'true');
+        }
+        window.addEventListener('load', () => {
+            if (!sessionStorage.getItem('discretionAccepted')) {
+                setTimeout(() => {
+                    document.getElementById('discretionBanner').classList.add('visible');
+                }, 2500);
+            }
+        });
+
+        // ============================================================
+        // KEYBOARD ESC TO CLOSE MODALS
+        // ============================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(m => {
+                    m.classList.remove('active');
+                });
+                document.body.style.overflow = 'visible';
+            }
+        });
+    </script>
+
+</body>
+</html>
